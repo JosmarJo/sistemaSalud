@@ -1,0 +1,313 @@
+{# heredamos de la plantilla base base.html para mantener el header, footer y estilos compartidos #}
+{% extends 'base.html' %}
+
+{# sobreescribimos el título de la pestaña de navegación para esta vista #}
+{% block title %}Registrar Paciente | Sistema de Salud{% endblock %}
+
+{# bloque destinado a añadir estilos específicos para este formulario #}
+{% block extra_css %}
+<style>
+    /* CONTENEDOR PRINCIPAL: caja blanca tipo tarjeta con sombras y bordes redondeados */
+    .form-container {
+        max-width: 700px;
+        margin: 0 auto;
+        background: var(--white);
+        border-radius: var(--border-radius);
+        box-shadow: var(--shadow-md);
+        border: 1px solid rgba(226, 232, 240, 0.8);
+        padding: 2.5rem;
+        position: relative;
+        overflow: hidden;
+    }
+
+    /* DECORACIÓN SUPERIOR: una línea con gradiente de color verde/teal en la parte superior de la tarjeta */
+    .form-container::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 6px;
+        background: linear-gradient(90deg, var(--primary), var(--primary-light));
+    }
+
+    /* CABECERA DEL FORMULARIO: espaciado para el título y descripción de la tarjeta */
+    .form-header {
+        margin-bottom: 2rem;
+    }
+
+    /* TÍTULO PRINCIPAL: tamaño grande, fuente gruesa e icono integrado */
+    .form-header h2 {
+        font-size: 1.6rem;
+        font-weight: 700;
+        color: var(--dark-slate);
+        letter-spacing: -0.5px;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    /* COLOR DEL ICONO DE LA CABECERA: color teal primario */
+    .form-header h2 i {
+        color: var(--primary);
+    }
+
+    /* SUBTÍTULO / DESCRIPCIÓN: texto secundario de color grisáceo */
+    .form-header p {
+        color: var(--slate-600);
+        font-size: 0.95rem;
+        margin-top: 0.25rem;
+    }
+
+    /* REJILLA DE CAMPOS: distribuye los campos en dos columnas utilizando CSS Grid */
+    .form-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1.5rem;
+    }
+
+    /* GRUPO DE FORMULARIO: contenedor vertical para la etiqueta (label), el campo (input) y los errores */
+    .form-group {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+        margin-bottom: 1.25rem;
+    }
+
+    /* ANCHO COMPLETO: hace que un campo ocupe las dos columnas de la rejilla (por ejemplo, el caso de salud) */
+    .form-group.full-width {
+        grid-column: span 2;
+    }
+
+    /* ETIQUETAS (LABELS): fuente seminegrita y alineación para asteriscos obligatorios */
+    .form-group label {
+        font-size: 0.9rem;
+        font-weight: 600;
+        color: var(--dark-slate);
+        display: flex;
+        align-items: center;
+        gap: 0.25rem;
+    }
+
+    /* ASTERISCO DE OBLIGATORIO: color rojo indicando campo requerido */
+    .form-group label span {
+        color: #ef4444;
+    }
+
+    /* CAMPOS DE ENTRADA Y SELECTORES: diseño premium redondeado con fondo gris claro por defecto */
+    .form-control, .form-select {
+        width: 100%;
+        padding: 0.8rem 1rem;
+        border: 1px solid #cbd5e1;
+        border-radius: 10px;
+        font-family: inherit;
+        font-size: 0.95rem;
+        color: var(--dark-slate);
+        background-color: #f8fafc;
+        transition: var(--transition);
+    }
+
+    /* COLOR DE LOS TEXTOS DE MARCADORES (PLACEHOLDERS) */
+    .form-control::placeholder {
+        color: #94a3b8;
+    }
+
+    /* ENFOQUE (FOCUS): cambia el color del borde a verde brillante y añade una sombra de anillo */
+    .form-control:focus, .form-select:focus {
+        outline: none;
+        border-color: var(--primary-light);
+        background-color: var(--white);
+        box-shadow: 0 0 0 3px rgba(20, 184, 166, 0.15);
+    }
+
+    /* ÁREA DE TEXTO: permite el ajuste vertical libre pero restringe el horizontal */
+    textarea.form-control {
+        resize: vertical;
+    }
+
+    /* TEXTO DE AYUDA: fuente pequeña y color grisáceo debajo de los inputs */
+    .help-text {
+        font-size: 0.8rem;
+        color: var(--slate-600);
+    }
+
+    /* CONTENEDOR DE ACCIONES: alinea los botones en la esquina inferior derecha con borde superior decorativo */
+    .form-actions {
+        margin-top: 2rem;
+        padding-top: 1.5rem;
+        border-top: 1px solid #f1f5f9;
+        display: flex;
+        justify-content: flex-end;
+        gap: 1rem;
+        grid-column: span 2;
+    }
+
+    /* BOTÓN DE GUARDAR: fondo gradiente verde/teal, texto blanco y efecto de elevación en hover */
+    .btn-submit {
+        background: linear-gradient(135deg, var(--primary), #0d9488);
+        color: var(--white);
+        border: none;
+        border-radius: 10px;
+        padding: 0.8rem 1.75rem;
+        font-size: 0.95rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: var(--transition);
+        box-shadow: var(--shadow-sm);
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    /* EFECTO HOVER DEL BOTÓN GUARDAR: se desplaza ligeramente hacia arriba y aumenta la sombra */
+    .btn-submit:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 8px 20px rgba(15, 118, 110, 0.25);
+    }
+
+    /* BOTÓN CANCELAR: fondo blanco, borde gris y transición al pasar el cursor */
+    .btn-cancel {
+        background-color: var(--white);
+        color: var(--slate-600);
+        border: 1px solid #cbd5e1;
+        border-radius: 10px;
+        padding: 0.8rem 1.75rem;
+        font-size: 0.95rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: var(--transition);
+        text-decoration: none;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    /* EFECTO HOVER DEL BOTÓN CANCELAR: fondo ligeramente gris */
+    .btn-cancel:hover {
+        background-color: var(--slate-100);
+    }
+
+    /* MENSAJE DE ERRORES: lista de color rojo para errores de validación de Django */
+    .error-list {
+        color: #ef4444;
+        font-size: 0.8rem;
+        list-style: none;
+        margin-top: 0.25rem;
+    }
+
+    /* RESPONSIVIDAD: adapta la rejilla a una sola columna en pantallas móviles */
+    @media (max-width: 600px) {
+        .form-grid {
+            grid-template-columns: 1fr;
+        }
+        .form-group.full-width, .form-actions {
+            grid-column: span 1;
+        }
+        .form-container {
+            padding: 1.5rem;
+        }
+    }
+</style>
+{% endblock %}
+
+{# bloque de contenido principal que se inyecta en el layout general de la aplicación #}
+{% block content %}
+<!-- Tarjeta del Formulario -->
+<div class="form-container">
+    
+    <!-- Encabezado con título e instrucciones -->
+    <div class="form-header">
+        <h2><i class="fa-solid fa-file-medical"></i> Registrar Nuevo Paciente</h2>
+        <p>Complete los datos para abrir el expediente de salud del miembro.</p>
+    </div>
+    
+    <!-- Elemento Formulario HTML con envío tipo POST -->
+    <form method="POST" class="form-grid">
+        {# token de seguridad requerido por Django para prevenir ataques CSRF #}
+        {% csrf_token %}
+        
+        <!-- Campo: Nombres del Paciente -->
+        <div class="form-group">
+            <label for="id_nombres">Nombres <span>*</span></label>
+            {{ form.nombres }}
+            {# renderización de errores específicos de validación para este input #}
+            {% if form.nombres.errors %}
+                <ul class="error-list">
+                    {% for error in form.nombres.errors %}
+                        <li>{{ error }}</li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+        </div>
+        
+        <!-- Campo: Apellidos del Paciente -->
+        <div class="form-group">
+            <label for="id_apellidos">Apellidos <span>*</span></label>
+            {{ form.apellidos }}
+            {# renderización de errores específicos de validación para este input #}
+            {% if form.apellidos.errors %}
+                <ul class="error-list">
+                    {% for error in form.apellidos.errors %}
+                        <li>{{ error }}</li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+        </div>
+        
+        <!-- Campo: Cédula de Identidad -->
+        <div class="form-group">
+            <label for="id_cedula">Cédula de Identidad <span>*</span></label>
+            {{ form.cedula }}
+            <span class="help-text">Documento nacional de identidad (Ej: 12345678).</span>
+            {# renderización de errores específicos de validación para este input #}
+            {% if form.cedula.errors %}
+                <ul class="error-list">
+                    {% for error in form.cedula.errors %}
+                        <li>{{ error }}</li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+        </div>
+        
+        <!-- Campo: Selección de Logia de Origen (Ancho completo) -->
+        <div class="form-group full-width">
+            <label for="id_logia">Logia de Origen <span>*</span></label>
+            {{ form.logia }}
+            <span class="help-text">Seleccione la logia donde hace vida masónica.</span>
+            {# renderización de errores específicos de validación para este input #}
+            {% if form.logia.errors %}
+                <ul class="error-list">
+                    {% for error in form.logia.errors %}
+                        <li>{{ error }}</li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+        </div>
+
+        <!-- Campo: Detalles o Caso de Salud (Ancho completo) -->
+        <div class="form-group full-width">
+            <label for="id_caso_salud">Caso de Salud <span>*</span></label>
+            {{ form.caso_salud }}
+            <span class="help-text">Motivo de consulta, descripción de patología o historial del caso clínico.</span>
+            {# renderización de errores específicos de validación para este input #}
+            {% if form.caso_salud.errors %}
+                <ul class="error-list">
+                    {% for error in form.caso_salud.errors %}
+                        <li>{{ error }}</li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+        </div>
+        
+        <!-- Botones de Acción: Cancelar (vuelve a la lista) y Guardar (envía el formulario) -->
+        <div class="form-actions">
+            <a href="{% url 'paciente_list' %}" class="btn-cancel">
+                Cancelar
+            </a>
+            <button type="submit" class="btn-submit">
+                <i class="fa-solid fa-floppy-disk"></i> Guardar Expediente
+            </button>
+        </div>
+    </form>
+</div>
+{% endblock %}

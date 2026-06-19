@@ -1,0 +1,621 @@
+{% extends "admin/base.html" %}
+{% load i18n %}
+
+{% block title %}{% if subtitle %}{{ subtitle }} | {% endif %}{{ title }} | {{ site_title|default:_('Django site admin') }}{% endblock %}
+
+{% block branding %}
+<div class="custom-admin-brand" style="margin: 0.5rem 0;">
+    <a href="{% url 'admin:index' %}" style="display: flex; align-items: center; gap: 0.75rem; text-decoration: none; color: #0f172a;">
+        <i class="fa-solid fa-house-medical brand-icon" style="font-size: 1.8rem; color: #0f766e; background: linear-gradient(135deg, #0f766e, #14b8a6); -webkit-background-clip: text; -webkit-text-fill-color: transparent;"></i>
+        <div style="display: flex; flex-direction: column; text-align: left; line-height: 1.2;">
+            <span style="font-size: 1.25rem; font-weight: 700; color: #0f172a; font-family: 'Outfit', sans-serif;">Gran Comisión de Beneficencia</span>
+            <span style="font-size: 0.75rem; text-transform: uppercase; font-weight: 600; letter-spacing: 1px; color: #475569; font-family: 'Outfit', sans-serif;">Área de Salud | Gran Logia de Venezuela</span>
+        </div>
+    </a>
+</div>
+{% endblock %}
+
+{% block extrastyle %}
+{{ block.super }}
+<!-- Google Fonts: Outfit -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<!-- FontAwesome para Iconos -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+<style>
+    /* VARIABLES DE COLOR QUE SOBREESCRIBEN EL MODO CLARO Y EL MODO OSCURO */
+    :root, [data-theme="light"], [data-theme="dark"] {
+        --primary: #0f766e !important;
+        --primary-fg: #ffffff !important;
+        --body-bg: #f8fafc !important;
+        --body-fg: #0f172a !important;
+        --body-quiet-color: #64748b !important;
+        --sidebar-bg: #ffffff !important;
+        --sidebar-color: #0f172a !important;
+        --header-bg: #ffffff !important;
+        --header-color: #0f172a !important;
+        --header-link-color: #475569 !important;
+        --breadcrumbs-bg: #ffffff !important;
+        --breadcrumbs-link-color: #0f766e !important;
+        --link-color: #0f766e !important;
+        --link-hover-color: #0d9488 !important;
+        --button-bg: #0f766e !important;
+        --button-hover-bg: #0d9488 !important;
+        --button-fg: #ffffff !important;
+        --default-button-bg: #0f766e !important;
+        --default-button-hover-bg: #0d9488 !important;
+        --default-button-fg: #ffffff !important;
+        --border-color: #e2e8f0 !important;
+        --selected-bg: #f0fdfa !important;
+        --selected-row: #f0fdfa !important;
+        --message-success-bg: #f0fdf4 !important;
+        --message-success-color: #15803d !important;
+        --message-error-bg: #fef2f2 !important;
+        --message-error-color: #b91c1c !important;
+    }
+
+    /* TIPOGRAFÍA GLOBAL */
+    body, input, select, textarea, button, .breadcrumbs, #header a, #user-tools, .module h2, .module caption {
+        font-family: 'Outfit', sans-serif !important;
+    }
+
+    body {
+        background-color: #f8fafc !important;
+        color: #0f172a !important;
+    }
+
+    /* HEADER / NAVBAR */
+    #header {
+        background: rgba(255, 255, 255, 0.85) !important;
+        backdrop-filter: blur(12px) !important;
+        -webkit-backdrop-filter: blur(12px) !important;
+        color: #0f172a !important;
+        border-bottom: 1px solid rgba(226, 232, 240, 0.8) !important;
+        padding: 1rem 2rem !important;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05) !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+    }
+
+    #branding {
+        float: none !important;
+        display: flex !important;
+        align-items: center !important;
+    }
+
+    #user-tools {
+        float: none !important;
+        margin: 0 !important;
+        color: #64748b !important;
+        font-size: 0.85rem !important;
+        font-weight: 500 !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        gap: 0.75rem !important;
+        text-transform: uppercase !important;
+    }
+
+    #header a {
+        color: #475569 !important;
+        font-weight: 600 !important;
+        transition: all 0.3s ease !important;
+        text-decoration: none !important;
+        padding: 0.4rem 0.7rem !important;
+        border-radius: 8px !important;
+        display: inline-flex !important;
+        align-items: center !important;
+    }
+
+    #header a:hover {
+        color: #0f766e !important;
+        background-color: #f0fdfa !important;
+    }
+
+    /* ICONOS PARA EL NAVBAR */
+    #user-tools a[href="/"]::before {
+        content: "\f0ac" !important; /* fa-globe */
+        font-family: "Font Awesome 6 Free" !important;
+        font-weight: 900 !important;
+        margin-right: 0.35rem !important;
+    }
+    #user-tools a[href$="/password_change/"]::before {
+        content: "\f084" !important; /* fa-key */
+        font-family: "Font Awesome 6 Free" !important;
+        font-weight: 900 !important;
+        margin-right: 0.35rem !important;
+    }
+    #user-tools a[href$="/logout/"]::before {
+        content: "\f2f5" !important; /* fa-right-from-bracket */
+        font-family: "Font Awesome 6 Free" !important;
+        font-weight: 900 !important;
+        margin-right: 0.35rem !important;
+    }
+
+    /* BOTONES */
+    input[type=submit], input[type=button], button, .button, .object-tools a {
+        background: linear-gradient(135deg, #0f766e, #0d9488) !important;
+        color: #ffffff !important;
+        border: none !important;
+        border-radius: 10px !important;
+        font-weight: 600 !important;
+        padding: 0.6rem 1.2rem !important;
+        font-size: 0.85rem !important;
+        cursor: pointer !important;
+        box-shadow: 0 2px 8px rgba(15, 118, 110, 0.1) !important;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
+        text-transform: none !important;
+    }
+
+    input[type=submit]:hover, input[type=button]:hover, button:hover, .button:hover, .object-tools a:hover {
+        transform: translateY(-1px) !important;
+        box-shadow: 0 8px 20px rgba(15, 118, 110, 0.25) !important;
+        background: linear-gradient(135deg, #0d9488, #14b8a6) !important;
+        color: #ffffff !important;
+    }
+
+    /* BOTÓN DE ELIMINAR / PELIGRO */
+    .deletelink, a.deletelink {
+        background: #fef2f2 !important;
+        color: #b91c1c !important;
+        border: 1px solid #fecaca !important;
+        padding: 0.5rem 1rem !important;
+        border-radius: 10px !important;
+        font-weight: 600 !important;
+        transition: all 0.3s ease !important;
+    }
+    
+    .deletelink:hover, a.deletelink:hover {
+        background: #b91c1c !important;
+        color: #ffffff !important;
+        border-color: #b91c1c !important;
+    }
+
+    /* TARJETAS (MÓDULOS) */
+    .module {
+        background: #ffffff !important;
+        border: 1px solid #e2e8f0 !important;
+        border-radius: 16px !important;
+        box-shadow: 0 4px 12px rgba(15, 118, 110, 0.04) !important;
+        margin-bottom: 2rem !important;
+        overflow: hidden !important;
+        padding: 0 !important;
+    }
+
+    .module h2, .module caption {
+        background: #f0fdfa !important;
+        color: #0f766e !important;
+        font-size: 0.95rem !important;
+        font-weight: 700 !important;
+        letter-spacing: 0.75px !important;
+        text-transform: uppercase !important;
+        padding: 1.1rem 1.5rem !important;
+        border-bottom: 1px solid #ccfbf1 !important;
+        margin: 0 !important;
+    }
+
+    /* TABLAS */
+    table {
+        margin: 0 !important;
+        width: 100% !important;
+        border-collapse: collapse !important;
+    }
+
+    th, td {
+        padding: 1rem 1.5rem !important;
+        border-bottom: 1px solid #f1f5f9 !important;
+        font-size: 0.92rem !important;
+        vertical-align: middle !important;
+    }
+
+    tr:last-child td {
+        border-bottom: none !important;
+    }
+
+    th {
+        font-weight: 600 !important;
+        color: #475569 !important;
+        background: #f8fafc !important;
+    }
+
+    tr:hover td {
+        background-color: #f8fafc !important;
+    }
+
+    /* ICONOS PARA LAS TABLAS DE MODELOS (DASHBOARD) Y NAVEGACIÓN SIDEBAR */
+    a[href$="/auth/group/"]::before {
+        content: "\f0c0" !important; /* fa-users */
+        font-family: "Font Awesome 6 Free" !important;
+        font-weight: 900 !important;
+        margin-right: 0.5rem !important;
+        color: #0f766e !important;
+        display: inline-block !important;
+    }
+    a[href$="/auth/user/"]::before {
+        content: "\f500" !important; /* fa-user-gear */
+        font-family: "Font Awesome 6 Free" !important;
+        font-weight: 900 !important;
+        margin-right: 0.5rem !important;
+        color: #0f766e !important;
+        display: inline-block !important;
+    }
+    a[href$="/salud/logia/"]::before {
+        content: "\f66f" !important; /* fa-landmark */
+        font-family: "Font Awesome 6 Free" !important;
+        font-weight: 900 !important;
+        margin-right: 0.5rem !important;
+        color: #0f766e !important;
+        display: inline-block !important;
+    }
+    a[href$="/salud/paciente/"]::before {
+        content: "\f0f1" !important; /* fa-stethoscope */
+        font-family: "Font Awesome 6 Free" !important;
+        font-weight: 900 !important;
+        margin-right: 0.5rem !important;
+        color: #0f766e !important;
+        display: inline-block !important;
+    }
+
+    /* DISTRIBUCIÓN DEL DASHBOARD (Doble Columna para Acciones Recientes en el Norte/Derecha) */
+    .dashboard #content {
+        display: flex !important;
+        flex-wrap: wrap !important;
+        flex-direction: row !important;
+        align-items: flex-start !important;
+        gap: 2rem !important;
+        width: auto !important; /* Cancelar el ancho fijo de 600px de Django */
+        max-width: 1200px !important; /* Ancho máximo amplio y armonioso */
+        margin: 0 auto !important;
+    }
+
+    /* Forzar que el título h1 tome todo el ancho de la primera fila */
+    .dashboard #content h1 {
+        width: 100% !important;
+        flex: 1 1 100% !important;
+        margin-bottom: 1.5rem !important;
+    }
+
+    .dashboard #content-main {
+        flex: 3 !important;
+        margin-right: 0 !important;
+        float: none !important;
+        min-width: 0 !important;
+    }
+
+    /* Forzar que los nombres de los modelos no se corten ni hagan salto de línea */
+    #content-main table th a {
+        white-space: nowrap !important;
+    }
+
+    /* SIDEBAR (ACCIONES RECIENTES) */
+    #content-related {
+        flex: 1 !important;
+        min-width: 280px !important;
+        background: #ffffff !important;
+        border: 1px solid #e2e8f0 !important;
+        border-radius: 16px !important;
+        box-shadow: 0 4px 12px rgba(15, 118, 110, 0.04) !important;
+        padding: 1.5rem !important;
+        margin-left: 0 !important;
+        margin-right: 0 !important;
+        float: none !important;
+        position: sticky !important;
+        top: 6rem !important;
+    }
+
+    @media (max-width: 900px) {
+        .dashboard #content {
+            flex-direction: column !important;
+        }
+        .dashboard #content-main, .dashboard #content-related {
+            flex: 1 1 100% !important;
+            width: 100% !important;
+        }
+        #content-related {
+            position: static !important;
+        }
+    }
+
+    #content-related h2 {
+        color: #0f172a !important;
+        font-size: 1.1rem !important;
+        font-weight: 700 !important;
+        border-bottom: 2px solid #f0fdfa !important;
+        padding-bottom: 0.75rem !important;
+        margin-bottom: 1rem !important;
+        background: none !important;
+        text-transform: none !important;
+        letter-spacing: normal !important;
+    }
+
+    #content-related ul {
+        list-style: none !important;
+        padding-left: 0 !important;
+        margin: 0 !important;
+    }
+
+    #content-related li {
+        padding: 0.6rem 0 !important;
+        border-bottom: 1px solid #f1f5f9 !important;
+        font-size: 0.88rem !important;
+        color: #475569 !important;
+    }
+
+    #content-related li a {
+        color: #0f766e !important;
+        font-weight: 600 !important;
+        text-decoration: none !important;
+    }
+    
+    #content-related li a:hover {
+        text-decoration: underline !important;
+    }
+
+    /* BREADCRUMBS */
+    .breadcrumbs {
+        background: #ffffff !important;
+        border: 1px solid #e2e8f0 !important;
+        border-radius: 10px !important;
+        padding: 0.75rem 1.5rem !important;
+        margin-bottom: 1.5rem !important;
+        font-size: 0.88rem !important;
+        color: #64748b !important;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.02) !important;
+    }
+
+    .breadcrumbs a {
+        color: #0f766e !important;
+        font-weight: 600 !important;
+        text-decoration: none !important;
+    }
+
+    .breadcrumbs a:hover {
+        color: #0d9488 !important;
+        text-decoration: underline !important;
+    }
+
+    /* ENLACES DE ACCIÓN (+ AÑADIR / MODIFICAR) - CORREGIDOS CON ICONOS MODERNOS Y ESPACIADO ARMONIOSO */
+    .addlink, .changelink {
+        color: #0f766e !important;
+        font-weight: 600 !important;
+        text-decoration: none !important;
+        transition: all 0.3s ease !important;
+        padding: 0.3rem 0.7rem !important;
+        border-radius: 8px !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        gap: 0.4rem !important;
+        background: none !important; /* Desactivar icono de fondo de Django */
+    }
+
+    .addlink:hover, .changelink:hover {
+        color: #0d9488 !important;
+        background-color: #f0fdfa !important;
+    }
+
+    .addlink::before {
+        content: "\f067" !important; /* fa-plus */
+        font-family: "Font Awesome 6 Free" !important;
+        font-weight: 900 !important;
+        font-size: 0.8rem !important;
+        color: #0f766e !important;
+    }
+
+    .changelink::before {
+        content: "\f304" !important; /* fa-pencil */
+        font-family: "Font Awesome 6 Free" !important;
+        font-weight: 900 !important;
+        font-size: 0.8rem !important;
+        color: #eab308 !important; /* Tono dorado/amarillo armónico para modificar */
+    }
+
+    /* FORMULARIOS EN EL ADMIN */
+    fieldset {
+        border: 1px solid #e2e8f0 !important;
+        border-radius: 12px !important;
+        padding: 1.5rem !important;
+        background: #ffffff !important;
+        margin-bottom: 1.5rem !important;
+    }
+
+    legend {
+        font-weight: 700 !important;
+        color: #0f766e !important;
+        padding: 0 0.5rem !important;
+    }
+
+    .form-row {
+        padding: 1.2rem 0 !important;
+        border-bottom: 1px solid #f1f5f9 !important;
+    }
+
+    .form-row:last-child {
+        border-bottom: none !important;
+    }
+
+    label {
+        font-weight: 600 !important;
+        color: #334155 !important;
+        font-size: 0.92rem !important;
+    }
+
+    input[type=text], input[type=password], input[type=email], input[type=number] {
+        border: 1px solid #cbd5e1 !important;
+        border-radius: 8px !important;
+        padding: 0.6rem 0.8rem !important;
+        font-size: 0.92rem !important;
+        color: #0f172a !important;
+        width: 100% !important;
+        max-width: 400px !important;
+        box-shadow: inset 0 1px 2px rgba(0,0,0,0.02) !important;
+        transition: all 0.2s ease !important;
+    }
+
+    select {
+        border: 1px solid #cbd5e1 !important;
+        border-radius: 8px !important;
+        padding: 0.4rem 0.8rem !important;
+        font-size: 0.92rem !important;
+        color: #0f172a !important;
+        width: 100% !important;
+        max-width: 600px !important;
+        height: auto !important;
+        min-height: 2.3rem !important;
+        line-height: normal !important;
+        box-shadow: inset 0 1px 2px rgba(0,0,0,0.02) !important;
+        transition: all 0.2s ease !important;
+    }
+
+    textarea {
+        border: 1px solid #cbd5e1 !important;
+        border-radius: 8px !important;
+        padding: 0.6rem 0.8rem !important;
+        font-size: 0.92rem !important;
+        color: #0f172a !important;
+        width: 100% !important;
+        max-width: 600px !important;
+        box-shadow: inset 0 1px 2px rgba(0,0,0,0.02) !important;
+        transition: all 0.2s ease !important;
+    }
+
+    input[type=text]:focus, input[type=password]:focus, input[type=email]:focus, input[type=number]:focus, select:focus, textarea:focus {
+        border-color: #0f766e !important;
+        outline: none !important;
+        box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.15) !important;
+    }
+
+    /* ALERTAS / MENSAJES */
+    ul.messagelist {
+        padding: 0 !important;
+        margin: 0 0 1.5rem 0 !important;
+        list-style: none !important;
+    }
+
+    ul.messagelist li {
+        padding: 1rem 1.5rem !important;
+        border-radius: 12px !important;
+        margin-bottom: 0.75rem !important;
+        font-weight: 600 !important;
+        font-size: 0.92rem !important;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.02) !important;
+        background-color: #f0fdf4 !important;
+        color: #15803d !important;
+        border: 1px solid #bbf7d0 !important;
+    }
+
+    ul.messagelist li.warning {
+        background-color: #fffbeb !important;
+        color: #b45309 !important;
+        border: 1px solid #fde68a !important;
+    }
+
+    ul.messagelist li.error {
+        background-color: #fef2f2 !important;
+        color: #b91c1c !important;
+        border: 1px solid #fecaca !important;
+    }
+
+    /* FILTROS LATERALES (CHANGELIST) */
+    #changelist-filter {
+        background: #ffffff !important;
+        border: 1px solid #e2e8f0 !important;
+        border-radius: 16px !important;
+        box-shadow: 0 4px 12px rgba(15, 118, 110, 0.04) !important;
+        padding: 1.5rem !important;
+        box-sizing: border-box !important;
+    }
+
+    #changelist-filter h2 {
+        background: none !important;
+        color: #0f172a !important;
+        font-size: 1.1rem !important;
+        font-weight: 700 !important;
+        border-bottom: 2px solid #f0fdfa !important;
+        padding: 0 0 0.75rem 0 !important;
+        margin-bottom: 1rem !important;
+        text-transform: none !important;
+        letter-spacing: normal !important;
+    }
+
+    #changelist-filter h3 {
+        font-weight: 600 !important;
+        color: #475569 !important;
+        font-size: 0.9rem !important;
+        margin-top: 1rem !important;
+    }
+
+    #changelist-filter ul {
+        padding-left: 0 !important;
+        margin: 0.5rem 0 !important;
+        list-style: none !important;
+    }
+
+    #changelist-filter li {
+        padding: 0.35rem 0 !important;
+        font-size: 0.88rem !important;
+    }
+
+    #changelist-filter li.selected a {
+        color: #0f766e !important;
+        font-weight: 700 !important;
+        border-left: 3px solid #0f766e !important;
+        padding-left: 8px !important;
+    }
+
+    #changelist-filter a {
+        color: #475569 !important;
+        text-decoration: none !important;
+        transition: all 0.2s ease !important;
+    }
+
+    #changelist-filter a:hover {
+        color: #0f766e !important;
+    }
+
+    /* PÁGINA DE LOGIN DEL ADMIN */
+    .login {
+        background-color: #f8fafc !important;
+    }
+
+    .login #header {
+        justify-content: center !important;
+    }
+
+    .login #content {
+        max-width: 450px !important;
+        margin: 4rem auto !important;
+    }
+
+    .login .submit-row {
+        padding: 1rem 0 0 0 !important;
+        text-align: center !important;
+    }
+
+    .login .submit-row input {
+        width: 100% !important;
+        padding: 0.8rem !important;
+        font-size: 1rem !important;
+    }
+</style>
+{% endblock %}
+
+{% block userlinks %}
+    {% if site_url %}
+        <a href="{{ site_url }}">{% translate 'View site' %}</a>
+    {% endif %}
+    {% if user.is_active and user.is_staff %}
+        {% url 'django-admindocs-docroot' as docsroot %}
+        {% if docsroot %}
+            <a href="{{ docsroot }}">{% translate 'Documentation' %}</a>
+        {% endif %}
+    {% endif %}
+    {% if user.has_usable_password %}
+        <a href="{% url 'admin:password_change' %}">{% translate 'Change password' %}</a>
+    {% endif %}
+    <form id="logout-form" method="post" action="{% url 'admin:logout' %}" style="display: inline-block; margin: 0;">
+        {% csrf_token %}
+        <button type="submit">{% translate 'Log out' %}</button>
+    </form>
+{% endblock %}
